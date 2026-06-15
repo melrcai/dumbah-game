@@ -31,6 +31,7 @@ int main() {
     
     int tile_size = 80;
     bool grid[5][5] = {false};
+    bool game_won = false;
 
     for (int i = 0; i < 15; i++) {
         int random_row = rand() % 5; 
@@ -40,18 +41,40 @@ int main() {
     } 
 
     while (!WindowShouldClose()) {
-        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-            int clicked_row = GetMouseY() / tile_size;
-            int clicked_col = GetMouseX() / tile_size;
+        // to prevent further toggling after winning
+        if (!game_won) {
+            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+                int clicked_row = GetMouseY() / tile_size;
+                int clicked_col = GetMouseX() / tile_size;
 
-            if (clicked_row >= 0 && clicked_row < 5 && clicked_col >= 0 && clicked_col < 5) {
-                toggleCross(clicked_row, clicked_col, grid);
+                if (clicked_row >= 0 && clicked_row < 5 && clicked_col >= 0 && clicked_col < 5) {
+                    toggleCross(clicked_row, clicked_col, grid);
+                }
             }
+        }
+
+        bool all_lights_off = true; // assume all tiles are gray
+
+        for (int row = 0; row < 5; row++) {
+            // check if all tiles are gray
+            for (int col = 0; col < 5; col++) {
+                if (grid[row][col] == true) {
+                    all_lights_off = false;
+                    break;
+                }
+            }
+            if (!all_lights_off) {
+                break;
+            }
+        }
+         
+        if (all_lights_off) {
+            game_won = true;
         }
         
         BeginDrawing();
         ClearBackground(BLACK);
-        
+
         for (int row = 0; row < 5; row++) {
             for (int col = 0; col < 5; col++) {
                 Color tile_color = grid[row][col] ? YELLOW : DARKGRAY;
@@ -59,6 +82,10 @@ int main() {
             }
         }
          
+        if (game_won) {
+            DrawText("YOU WIN!", 110, 435, 40, GREEN);
+        }
+
         EndDrawing();
     }
     
